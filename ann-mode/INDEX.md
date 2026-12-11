@@ -1,13 +1,13 @@
 # pstack 索引（60 个原文 skill）
 
 原文位置：`<仓库根>/upstream/skills/<名字>/SKILL.md`。仓库根按 `SKILL.md` 里「怎么找到仓库根」来定，不写死某台电脑的路径。下表路径都相对 `upstream/skills/`。
-按需读：当前任务用得到几个就读几个，不设个数上限，也不一次读全部。怎么定主线、怎么补读见 `SKILL.md` 第 1 节。⚠️ = 与用户授权边界冲突或需先问用户，见文末。
+按需读：当前任务用得到几个就读几个，不设个数上限，也不一次读全部。非 Cursor 宿主（Antigravity、Claude Code、Codex、OpenCode、Gemini CLI、T3 Code 等）同步参照 `HARNESS.md` 翻译工具、子代理和模型档位。⚠️ = 与用户授权边界冲突、有叠加安全补丁或需先问用户，见文末。
 
 ## 按场景找
 | 场景 | 看这些原文 |
 |---|---|
 | 不知道用哪个 | poteto-help |
-| 开工，让它自己挑流程 | poteto-mode（读它的路由和原则索引，再读匹配的 playbook；其中 Autonomy 条款不执行 ⚠️） |
+| 开工，让它自己挑流程 | poteto-mode（读它的路由和原则索引，再读匹配的 playbook；其中越权自主条款不执行，保留直率判断 ⚠️） |
 | 大活、跨模块、无人值守，或没有 playbook 对得上 | figure-it-out |
 | 需求说不清 | in-your-own-words、sharpen、reframe |
 | 读懂代码 / 为什么这样设计 | how、why、teach、recall |
@@ -28,10 +28,10 @@
 ### 入口与路由
 | skill | 用途 |
 |---|---|
-| poteto-mode | pstack 总入口，按任务匹配 22 个 playbook 之一并逐步调用其他 skill。⚠️ Autonomy 条款不执行 |
+| poteto-mode | pstack 总入口，按任务匹配 22 个 playbook 之一并逐步调用其他 skill。⚠️ 越权自主条款不执行，保留 `No is an acceptable answer` |
 | poteto-help | 回答"这个任务该用哪个 skill / playbook"，给出可直接发送的提示词 |
 | figure-it-out | 没有现成流程时，设计一个可审计的流程（大迁移、多部分改动） |
-| setup-pstack | 配置各角色用的模型和推理预算。⚠️ 会写全局常驻规则，不运行 |
+| setup-pstack | 配置各角色用的模型和推理预算。⚠️ 默认不运行（不写全局常驻规则）；改按 `HARNESS.md` 第 3 节按宿主自动选档，仅当用户明确要求落盘时才写 `~/.agents/pstack-models.md` |
 
 ### 理解与表达
 | skill | 用途 |
@@ -56,7 +56,7 @@
 | benchmark-checklist | 报告性能数字前，审查这个测量靠不靠谱 |
 | correct | 找 agent 在这个仓库反复犯的错，让它没法再犯（架构→类型→lint） |
 | no-prose | 审计给 agent 看的文字，能用代码执行的规则就别写成文字 |
-| no-comments | 清理注释。⚠️ 会一刀切删注释，慎用 |
+| no-comments | 清理多余注释。⚠️ 慎用；执行时必须叠加 `HARNESS.md` 第 6 节外源约束保底规则（查不到文档证伪的外部避坑注释留待 `REVIEW`，不乱删） |
 
 ### 验证
 | skill | 用途 |
@@ -70,9 +70,9 @@
 ### 并行与评审（贵）
 | skill | 用途 |
 |---|---|
-| arena | 多个候选并行做同一任务，选底稿再吸收其他候选的优点。💰 先问用户 |
-| swarm | 派出多个并行 worker，汇总成一份报告。💰 先问用户 |
-| interrogate | 多模型对抗式评审，找盲点。💰 先问用户 |
+| arena | 多个候选并行做同一任务，选底稿再吸收其他候选的优点。💰 先问用户（跨厂商对比规则见 `HARNESS.md` 第 3 节） |
+| swarm | 派出多个并行 worker，汇总成一份报告。💰 先问用户；⚠️ 在 Antigravity 里≠内置 `/swarm` 看板工具，改按 `HARNESS.md` 用 `invoke_subagent` / `run_workflow` |
+| interrogate | 多模型对抗式评审，找盲点与非乐观路径缺陷。💰 先问用户（在 T3 Code 可借 `delegate_task` 拉跨厂商旗舰审；单厂商宿主须如实说明限制） |
 
 ### 长任务
 | skill | 用途 |
@@ -105,7 +105,7 @@
 | principle-explain-the-number | 信任或报告一个数字前，说清它被什么限制 |
 | principle-guard-the-context-window | 大块读取交给子任务，主线留摘要 |
 | principle-encode-lessons-in-structure | 重复的纠正做成 lint、检查或脚本 |
-| principle-never-block-on-the-human | 可逆的活别停下来问。⚠️ 只限可逆的内部工作；发送、花钱、删除仍要先问 |
+| principle-never-block-on-the-human | 可逆的内部工作别停下来问。⚠️ 越过用户边界的动作（提交/推送/开 PR/删除/发送/花钱/装包/迁移）仍须先问 |
 
 ### 其他
 | skill | 用途 |
@@ -119,8 +119,17 @@
 ## 22 个 playbook
 在 `<仓库根>/upstream/skills/poteto-mode/playbooks/`：
 authoring-a-skill、autonomous-run、autopilot-full、autopilot-stack、babysit、bug-fix、eval、feature、hillclimb、investigation、multi-phase-plan、opening-a-pr、pause-safely、perf-issue、prototype、refactoring、runtime-forensics、session-pickup、shipping、trace-forensics、visual-parity、worktree-cleanup。
-其中 babysit、shipping、autopilot-*、opening-a-pr、worktree-cleanup 含合并、推送或删除动作 ⚠️，这些动作先问用户。
+其中 babysit、shipping、autopilot-*、opening-a-pr、worktree-cleanup 含合并、推送、发评或删除动作 ⚠️，这些动作先问用户；且 `babysit`/`watch-pr` 遵守 `HARNESS.md` 第 6 节外部 fork 防注入边界。
+
+## 轻档强依赖速查（单用这些 skill 时一并读配套）
+- `teach` → `how`、`why`
+- `technical-writing` → `unslop`
+- `architect` → `arena`（需多方案对比时）
+- `blast-radius` → `how`、`why`、`unslop`（必要时加 `arena`）
+- `no-prose` → `poteto-mode`、`principle-encode-lessons-in-structure`
+- `ketchup` → `bro`；`ketchup-video` → `ketchup`、`bro`
+- `create-verification-skill` → `maintain-verification-skill`；`create-formal-verification-skill` → `maintain-formal-verification-skill`、`statechart`
 
 ## 标注说明
-- ⚠️ 冲突：原文允许不问就做外部动作，或会写全局规则。用户规则优先：发送、发帖、购买、删除、真金白银、改主线规则，先问。
+- ⚠️ 冲突/补丁：原文允许不问就做外部/提交动作、会写全局规则，或需叠加 `HARNESS.md` 安全/命名防冲突补丁。用户规则优先：`git commit` / `push` / 开合并 PR / 发评 / 删除 / 安装包 / 迁移 / 发送 / 花钱 / 改主线规则，先问。
 - 💰 贵：多模型或多 worker 并行，或形式化验证，用之前先告诉用户。
